@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, live-demo]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never cancel a deploy from main half-way.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    name: Lint, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # UTF-8, formatting, lint, API types in sync, type check, tests.
+      - run: npm run check
+      - name: Build
+        run: npm run build
+        env:
+          # The real API address is only needed for the deploy below.
+          VITE_API_URL: ${{ vars.API_URL || 'http://localhost:8000' }}
+
+  # Deploys to GitHub Pages from main, only when the repository variable
+  # API_URL is set (the API's address, copied from the Render service page).
+  #
+  # The Pages artifact is uploaded exactly once per run: re-running this job
+  # in the same run would upload a second "github-pages" artifact and fail.
+  # To deploy again, start a new run (Actions -> CI -> Run workflow on main).
+  pages:
+    name: Deploy to GitHub Pages
+    needs: check
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      vars.API_URL != '' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build for Pages
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          # The site's path on Pages, e.g. /bookstore-demo-web
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  pages-rerun:
+    name: Deploy skipped on a re-run
+    needs: check
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      vars.API_URL != '' && github.run_attempt > 1
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::This is a re-run, so nothing was deployed: a second Pages artifact in the same run fails. Start a new run instead (Actions -> CI -> Run workflow on main)."
+          exit 1
