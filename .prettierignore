@@ -4,4 +4,3 @@ node_modules/
 package-lock.json
 openapi/openapi.json
 src/api/schema.ts
-design-explorations/

@@ -9,9 +9,7 @@ orders from pending to shipped. The API it talks to is
 
 ## Live demo
 
-<!-- FRONTEND_URL and API_URL are replaced with the real addresses at launch. -->
-
-**[Open the bookshop](FRONTEND_URL)** · [API docs (Swagger UI)](API_URL/docs)
+**[Open the bookshop](https://pero-grubac.github.io/bookstore-demo-web/)** · [API docs (Swagger UI)](https://bookstore-demo-api.onrender.com/docs)
 
 - **Accounts:** on the sign-in page, "Try as a customer" or "Try as an admin"
   signs you in with a demo account. To sign in by hand, or in Swagger's
