@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../cart/CartContext";
@@ -45,10 +45,13 @@ export function Layout({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  const leave = () => {
-    signOut();
-    navigate("/signin");
-  };
+  // One transition: the guarded page never renders signed out, so it doesn't
+  // record itself as the page to return to after the next sign-in.
+  const leave = () =>
+    startTransition(() => {
+      signOut();
+      void navigate("/signin");
+    });
 
   const me = session?.me;
   const nav = me ? (me.is_admin ? ADMIN_NAV : CUSTOMER_NAV) : [];

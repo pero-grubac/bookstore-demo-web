@@ -17,6 +17,16 @@ function homeFor(session: Session): string {
   return session.me.is_admin ? "/admin/orders" : "/";
 }
 
+const ADMIN_PAGE = /^\/admin(\/|\?|$)/;
+const CUSTOMER_PAGE = /^\/(cart|orders|emails)(\/|\?|$)/;
+
+/** Back to the page that asked for sign-in, if this account's role can use it. */
+function destination(session: Session, from: string | undefined): string {
+  if (!from) return homeFor(session);
+  const usable = session.me.is_admin ? !CUSTOMER_PAGE.test(from) : !ADMIN_PAGE.test(from);
+  return usable ? from : homeFor(session);
+}
+
 export function SignIn() {
   const { session, notice, signIn } = useAuth();
   const navigate = useNavigate();
@@ -27,13 +37,13 @@ export function SignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  if (session && !busy) return <Navigate to={from ?? homeFor(session)} replace />;
+  if (session && !busy) return <Navigate to={destination(session, from)} replace />;
 
   const go = async (which: "customer" | "admin" | "form", address: string, secret: string) => {
     setPending(which);
     const next = await run(() => signIn(address, secret));
     setPending(null);
-    if (next) navigate(from ?? homeFor(next), { replace: true });
+    if (next) navigate(destination(next, from), { replace: true });
   };
 
   const onSubmit = (event: FormEvent) => {

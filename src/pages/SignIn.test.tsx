@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { randomCustomerEmail } from "../config";
-import { adminUser, customer, json, mockApi, renderApp } from "../test/helpers";
+import { adminUser, customer, json, mockApi, renderApp, signInAs } from "../test/helpers";
 
 const token = () => json({ access_token: "t", token_type: "bearer", expires_in: 3600 });
 
@@ -69,5 +69,45 @@ describe("sign-in", () => {
     mockApi({});
     renderApp("/orders");
     expect(await screen.findByRole("button", { name: "Try as a customer" })).toBeInTheDocument();
+  });
+
+  it("returns to the page that asked for sign-in", async () => {
+    mockApi({
+      "POST /auth/login": token,
+      "GET /customers/me": () => json(customer()),
+      "GET /orders": () => json([]),
+    });
+    renderApp("/orders");
+    await userEvent.click(await screen.findByRole("button", { name: "Try as a customer" }));
+    expect(await screen.findByRole("heading", { name: "My orders" })).toBeInTheDocument();
+  });
+
+  it("opens the role's home instead of a page that role can't use", async () => {
+    mockApi({
+      "POST /auth/login": token,
+      "GET /customers/me": () => json(customer()),
+      "GET /categories": () => json([]),
+      "GET /authors": () => json([]),
+      "GET /books": () => json([]),
+    });
+    renderApp("/admin/orders");
+    await userEvent.click(await screen.findByRole("button", { name: "Try as a customer" }));
+    expect(await screen.findByRole("heading", { name: /Find your next/ })).toBeInTheDocument();
+  });
+
+  it("forgets the page after signing out, so the next sign-in starts at home", async () => {
+    signInAs(customer());
+    mockApi({
+      "GET /orders": () => json([]),
+      "POST /auth/login": token,
+      "GET /customers/me": () => json(customer()),
+      "GET /categories": () => json([]),
+      "GET /authors": () => json([]),
+      "GET /books": () => json([]),
+    });
+    renderApp("/orders");
+    await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Try as a customer" }));
+    expect(await screen.findByRole("heading", { name: /Find your next/ })).toBeInTheDocument();
   });
 });
