@@ -7,6 +7,31 @@ orders from pending to shipped. The API it talks to is
 [bookstore-demo-api](https://github.com/pero-grubac/bookstore-demo-api)
 (FastAPI, PostgreSQL, Redis and a Celery worker).
 
+## Live demo
+
+<!-- FRONTEND_URL and API_URL are replaced with the real addresses at launch. -->
+
+**[Open the bookshop](FRONTEND_URL)** · [API docs (Swagger UI)](API_URL/docs)
+
+- **Accounts:** on the sign-in page, "Try as a customer" or "Try as an admin"
+  signs you in with a demo account. To sign in by hand, or in Swagger's
+  **Authorize**, use `demo.customer1@example.com` to
+  `demo.customer5@example.com`, or `demo.admin@example.com`, all with the
+  password `bookstore-demo`.
+- **The first load can take about a minute.** The API runs on a free plan that
+  sleeps after 15 minutes without visitors; the page says so while it wakes up.
+- **Everything resets every 6 hours.** Orders, edits and new books disappear,
+  and the demo limits start again. Demo accounts can't do everything: some
+  actions are disabled, and the page says why.
+
+| Catalog                                                                                     | Book page                                                                                |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![The catalog: shelves of books by category](docs/screenshots/catalog.webp)                 | ![A book page with its price, stock and the add-to-cart box](docs/screenshots/book.webp) |
+| **My e-mails**                                                                              | **Admin: orders**                                                                        |
+| ![The inbox with an order confirmation recorded by the worker](docs/screenshots/inbox.webp) | ![The admin's order desk with status buttons](docs/screenshots/admin-orders.webp)        |
+
+<img src="docs/screenshots/phone-book.webp" alt="A book page on a phone" width="260">
+
 ## Stack
 
 - React 19, TypeScript and Vite; React Router for pages.
@@ -37,6 +62,22 @@ Sign in with one of the demo accounts. The API has them once its demo data is
 loaded (`python -m app.seed`): `demo.customer1@example.com` to
 `demo.customer5@example.com`, or `demo.admin@example.com`, all with the password
 `bookstore-demo`.
+
+### Or run the whole demo with Docker
+
+The API repository has a Compose file that builds this frontend (from a
+`bookstore-demo-web` folder next to the API's) together with the API, the
+worker, PostgreSQL and Valkey, all in demo mode:
+
+```bash
+# in bookstore-demo-api
+docker compose -f docker-compose.demo.yml up --build
+```
+
+The frontend is then on http://localhost:18101 and the API on
+http://localhost:18100. The [`Dockerfile`](Dockerfile) builds the site and
+serves it with nginx; it is only for running locally, the live demo is on
+GitHub Pages. See the API's `DEPLOY.md`, "Run the live demo locally".
 
 ## Configuration
 

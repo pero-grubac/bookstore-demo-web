@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+coverage
+design-explorations
+docs
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

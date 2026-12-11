@@ -5,7 +5,8 @@
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 
-const TEXT = /\.(c?m?[jt]sx?|json|css|html|md|ya?ml|svg|txt)$|^\.[^/]+$|\/\.[^/]+$/;
+const TEXT =
+  /\.(c?m?[jt]sx?|json|css|html|md|ya?ml|svg|txt|conf)$|(^|\/)Dockerfile$|^\.[^/]+$|\/\.[^/]+$/;
 
 const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
   .toString("utf8")
