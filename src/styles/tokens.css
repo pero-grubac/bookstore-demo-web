@@ -1,0 +1,54 @@
+/*
+ * Night Shelf: a dark, warm reading-lamp look. Midnight surfaces, amber for
+ * actions, teal for links. Every text colour here meets WCAG AA (4.5:1) on
+ * every surface, and field borders meet 3:1; contrast.test.ts checks them.
+ */
+:root {
+  /* Surfaces */
+  --bg: #13151d;
+  --surface: #1c1f2b;
+  --surface-2: #262a3a;
+  --line: #333849; /* decorative dividers only */
+  --field-line: #72778f; /* borders that outline a control: 3:1 or more */
+
+  /* Text */
+  --text: #efe9dd;
+  --muted: #aaa7b6;
+  --placeholder: #9d9aab;
+  --amber: #f3b54a;
+  --amber-2: #ffc867;
+  --on-amber: #1b1505;
+  --teal: #7cc8b6;
+  --danger: #ff9a8b;
+  --blue: #9db8ff;
+  --banner-text: #f6dcaa;
+
+  /* Type */
+  --head: "Playfair Display Variable", Georgia, serif;
+  --body: "DM Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Type scale */
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-h3: 22px;
+  --fs-h2: 30px;
+  --fs-h1: 56px;
+
+  /* Shape and space */
+  --radius: 14px;
+  --radius-sm: 10px;
+  --gutter: 56px;
+  --max: 1440px;
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 18px;
+    --fs-h1: 38px;
+    --fs-h2: 24px;
+  }
+}
