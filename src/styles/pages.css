@@ -100,6 +100,12 @@
   min-height: 70vh;
 }
 
+/* Panels stacked on a narrow page (Account) */
+
+.narrow > .panel + .panel {
+  margin-top: 20px;
+}
+
 /* Sign-in */
 
 .signin-hero {
@@ -111,19 +117,24 @@
   font-size: 60px;
 }
 
-.role-cards {
+/* The two role cards and the two panels below them: one grid, so both rows
+   share the columns and the gap, and the cards in a row are equally tall. */
+.signin-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-  margin-bottom: 28px;
+}
+
+/* Same corners and inner spacing for all four, so their text lines up too. */
+.signin-grid > * {
+  border-radius: 18px;
+  padding: 28px;
 }
 
 .role-card {
   background:
     radial-gradient(120% 140% at 0% 0%, rgba(243, 181, 74, 0.1), transparent 60%), var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -145,11 +156,9 @@
   font-size: var(--fs-md);
 }
 
-.signin-more {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 20px;
-  align-items: start;
+/* A password or an address never breaks at its hyphen. */
+.credentials code {
+  white-space: nowrap;
 }
 
 .credentials ul {
@@ -710,8 +719,13 @@ p.order-total {
 
 .how-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+/* The grid's gap spaces these; a margin would double it when they stack. */
+.how-grid > .panel {
+  margin-bottom: 0;
 }
 
 .how-grid ul {
@@ -751,8 +765,7 @@ p.order-total {
 }
 
 @media (max-width: 900px) {
-  .role-cards,
-  .signin-more,
+  .signin-grid,
   .how-grid {
     grid-template-columns: 1fr;
   }
@@ -779,7 +792,7 @@ p.order-total {
     font-size: 40px;
   }
 
-  .role-card {
+  .signin-grid > * {
     padding: 22px;
   }
 

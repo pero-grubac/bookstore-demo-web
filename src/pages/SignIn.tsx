@@ -71,7 +71,7 @@ export function SignIn() {
       )}
       <ErrorNotice error={error} />
 
-      <div className="role-cards">
+      <div className="signin-grid">
         <article className="role-card">
           <h2>Customer</h2>
           <p>
@@ -98,9 +98,7 @@ export function SignIn() {
             {pending === "admin" ? "Signing in…" : "Try as an admin"}
           </Button>
         </article>
-      </div>
 
-      <div className="signin-more">
         <section className="panel credentials" aria-labelledby="accounts-title">
           <h2 id="accounts-title">Demo accounts</h2>
           <p>
